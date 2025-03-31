@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Quiz</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .quiz-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            width: 80%;
+            max-width: 600px;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .question-container {
+            margin-bottom: 20px;
+        }
+        
+        .question {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .option {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .option:hover {
+            background: #f0f0f0;
+        }
+        
+        .option.selected {
+            background: #4a6fa5;
+            color: white;
+            border-color: #4a6fa5;
+        }
+        
+        .option.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+        
+        .option.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        button {
+            background: #4a6fa5;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        button:hover {
+            background: #3a5a8f;
+        }
+        
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .result {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        
+        .progress {
+            margin-bottom: 20px;
+            text-align: right;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>Interactive Quiz</h1>
+        <div class="progress" id="progress">Question 1 of 5</div>
+        <div class="question-container">
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+        </div>
+        <div class="navigation">
+            <button id="prev-btn" disabled>Previous</button>
+            <button id="next-btn">Next</button>
+        </div>
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "What is the capital of France?",
+                options: ["London", "Berlin", "Paris", "Madrid"],
+                answer: "Paris"
+            },
+            {
+                question: "Which language runs in a web browser?",
+                options: ["Java", "C", "Python", "JavaScript"],
+                answer: "JavaScript"
+            },
+            {
+                question: "What does CSS stand for?",
+                options: [
+                    "Central Style Sheets",
+                    "Cascading Style Sheets",
+                    "Cascading Simple Sheets",
+                    "Cars SUVs Sailboats"
+                ],
+                answer: "Cascading Style Sheets"
+            },
+            {
+                question: "What year was JavaScript launched?",
+                options: ["1996", "1995", "1994", "None of the above"],
+                answer: "1995"
+            },
+            {
+                question: "Which of these is not a JavaScript framework?",
+                options: ["React", "Angular", "Vue", "Django"],
+                answer: "Django"
+            }
+        ];
+        
+        const questionElement = document.getElementById('question');
+        const optionsElement = document.getElementById('options');
+        const prevButton = document.getElementById('prev-btn');
+        const nextButton = document.getElementById('next-btn');
+        const resultElement = document.getElementById('result');
+        const progressElement = document.getElementById('progress');
+        
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let userAnswers = Array(quizData.length).fill(null);
+        
+        function loadQuestion() {
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionElement.textContent = currentQuestion.question;
+            optionsElement.innerHTML = '';
+            
+            currentQuestion.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                optionElement.textContent = option;
+                
+                if (userAnswers[currentQuestionIndex] === option) {
+                    optionElement.classList.add('selected');
+                    selectedOption = option;
+                }
+                
+                optionElement.addEventListener('click', () => {
+                    if (selectedOption) {
+                        const selectedElement = document.querySelector('.option.selected');
+                        if (selectedElement) {
+                            selectedElement.classList.remove('selected');
+                        }
+                    }
+                    
+                    optionElement.classList.add('selected');
+                    selectedOption = option;
+                    userAnswers[currentQuestionIndex] = option;
+                    
+                    if (selectedOption === currentQuestion.answer) {
+                        resultElement.textContent = 'Correct!';
+                        resultElement.style.color = '#4caf50';
+                    } else {
+                        resultElement.textContent = 'Incorrect!';
+                        resultElement.style.color = '#f44336';
+                    }
+                });
+                
+                optionsElement.appendChild(optionElement);
+            });
+            
+            progressElement.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            
+            prevButton.disabled = currentQuestionIndex === 0;
+            nextButton.textContent = currentQuestionIndex === quizData.length - 1 ? 'Finish' : 'Next';
+            
+            // Show previous result if available
+            if (userAnswers[currentQuestionIndex] !== null) {
+                resultElement.textContent = 
+                    userAnswers[currentQuestionIndex] === currentQuestion.answer ? 'Correct!' : 'Incorrect!';
+                resultElement.style.color = 
+                    userAnswers[currentQuestionIndex] === currentQuestion.answer ? '#4caf50' : '#f44336';
+            } else {
+                resultElement.textContent = '';
+            }
+        }
+        
+        function showResults() {
+            quizData.forEach((question, index) => {
+                if (userAnswers[index] === question.answer) {
+                    score++;
+                }
+            });
+            
+            questionElement.textContent = `Quiz Completed!`;
+            optionsElement.innerHTML = '';
+            resultElement.textContent = `You scored ${score} out of ${quizData.length}`;
+            resultElement.style.color = '#4a6fa5';
+            prevButton.style.display = 'none';
+            nextButton.style.display = 'none';
+            progressElement.textContent = '';
+        }
+        
+        prevButton.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        });
+        
+        nextButton.addEventListener('click', () => {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+        
+        // Load the first question
+        loadQuestion();
+    </script>
+</body>
+</html>

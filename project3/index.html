@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Speed Test</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            width: 80%;
+            max-width: 800px;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .quote-display {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            min-height: 150px;
+        }
+        
+        .quote-input {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            font-size: 1.2rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            resize: none;
+        }
+        
+        .quote-input:focus {
+            outline: none;
+            border-color: #4a6fa5;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            font-size: 1.2rem;
+        }
+        
+        .correct {
+            color: green;
+        }
+        
+        .incorrect {
+            color: red;
+            text-decoration: underline;
+        }
+        
+        button {
+            background: #4a6fa5;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 20px;
+        }
+        
+        button:hover {
+            background: #3a5a8f;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Typing Speed Test</h1>
+        <div class="quote-display" id="quote"></div>
+        <textarea class="quote-input" id="quote-input" placeholder="Start typing here..."></textarea>
+        <div class="stats">
+            <div>Time: <span id="timer">0</span>s</div>
+            <div>Speed: <span id="speed">0</span> WPM</div>
+            <div>Accuracy: <span id="accuracy">0</span>%</div>
+        </div>
+        <button id="new-quote-btn">New Quote</button>
+    </div>
+
+    <script>
+        const quoteDisplay = document.getElementById('quote');
+        const quoteInput = document.getElementById('quote-input');
+        const timer = document.getElementById('timer');
+        const speed = document.getElementById('speed');
+        const accuracy = document.getElementById('accuracy');
+        const newQuoteBtn = document.getElementById('new-quote-btn');
+        
+        let startTime;
+        let timerInterval;
+        let currentQuote = '';
+        
+        // Sample quotes
+        const quotes = [
+            "The quick brown fox jumps over the lazy dog.",
+            "Programming isn't about what you know; it's about what you can figure out.",
+            "The only way to learn a new programming language is by writing programs in it.",
+            "Sometimes it pays to stay in bed on Monday, rather than spending the rest of the week debugging Monday's code.",
+            "First, solve the problem. Then, write the code."
+        ];
+        
+        // Load a new random quote
+        function loadNewQuote() {
+            const randomIndex = Math.floor(Math.random() * quotes.length);
+            currentQuote = quotes[randomIndex];
+            quoteDisplay.innerHTML = '';
+            
+            currentQuote.split('').forEach(char => {
+                const charSpan = document.createElement('span');
+                charSpan.innerText = char;
+                quoteDisplay.appendChild(charSpan);
+            });
+            
+            quoteInput.value = '';
+            clearInterval(timerInterval);
+            timer.textContent = '0';
+            speed.textContent = '0';
+            accuracy.textContent = '0';
+        }
+        
+        // Start the test
+        quoteInput.addEventListener('input', () => {
+            const quoteArray = quoteDisplay.querySelectorAll('span');
+            const inputArray = quoteInput.value.split('');
+            
+            let correct = 0;
+            quoteArray.forEach((charSpan, index) => {
+                const inputChar = inputArray[index];
+                
+                if (inputChar == null) {
+                    charSpan.classList.remove('correct', 'incorrect');
+                } else if (inputChar === charSpan.innerText) {
+                    charSpan.classList.add('correct');
+                    charSpan.classList.remove('incorrect');
+                    correct++;
+                } else {
+                    charSpan.classList.add('incorrect');
+                    charSpan.classList.remove('correct');
+                }
+            });
+            
+            // Start timer on first key press
+            if (!startTime) {
+                startTime = new Date();
+                timerInterval = setInterval(() => {
+                    timer.textContent = Math.floor((new Date() - startTime) / 1000);
+                }, 1000);
+            }
+            
+            // Calculate stats
+            const timeElapsed = (new Date() - startTime) / 60000; // in minutes
+            const wordsTyped = inputArray.length / 5;
+            const wpm = Math.floor(wordsTyped / timeElapsed) || 0;
+            const acc = Math.floor((correct / inputArray.length) * 100) || 0;
+            
+            speed.textContent = wpm;
+            accuracy.textContent = acc;
+            
+            // Test complete
+            if (inputArray.length === quoteArray.length) {
+                clearInterval(timerInterval);
+                quoteInput.disabled = true;
+            }
+        });
+        
+        // New quote button
+        newQuoteBtn.addEventListener('click', () => {
+            loadNewQuote();
+            quoteInput.disabled = false;
+            startTime = null;
+        });
+        
+        // Load first quote
+        loadNewQuote();
+    </script>
+</body>
+</html>
