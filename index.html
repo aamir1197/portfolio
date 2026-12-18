@@ -36,8 +36,6 @@ a{color:inherit}
 .lede{margin:0;font-size:clamp(18px,1.6vw,21px);line-height:1.4;max-width:34ch;font-weight:500}
 .facts{list-style:none;margin:0;padding:0;display:grid;gap:6px;justify-self:end;text-align:right;color:var(--mute)}
 .facts b{color:var(--ink);font-weight:650}
-.hint{grid-column:1/-1;justify-self:center;margin:6px 0 0;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px}
-.hint:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red)}
 @media(max-width:700px){.hero-foot{grid-template-columns:1fr}.facts{justify-self:start;text-align:left}}
 .band{padding:clamp(56px,8vw,120px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
@@ -141,7 +139,6 @@ footer{padding:24px max(5vw,16px) 40px;text-align:center;font-size:13px;color:va
       <li><b>Al Waab, Doha, Qatar</b> · and Kerala, India</li>
       <li><b>Now:</b> SAP and ERP integration in Doha, Qatar</li>
     </ul>
-    <p class="hint" id="hint">Bring your cursor close — it acts like a magnet</p>
   </div>
 </section>
 
@@ -151,9 +148,8 @@ footer{padding:24px max(5vw,16px) 40px;text-align:center;font-size:13px;color:va
     <p class="sub">Industry time in Qatar, and a degree built around machines that sense and act.</p>
     <div class="grid">
       <article class="card feat">
-        <p class="when">2 months · Internship</p>
         <h3>Eastern Gate</h3>
-        <p class="org">Qatar · Web development intern</p>
+        <p class="org">Qatar · Web development</p>
         <p>Worked on the company's website.</p>
       </article>
       <article class="card">
@@ -270,7 +266,7 @@ footer{padding:24px max(5vw,16px) 40px;text-align:center;font-size:13px;color:va
     </div>
     <h3>Shipped and in progress</h3>
     <ul class="clients">
-      <li><b>Eastern Gate</b><span>Qatar · Company website</span><em>Internship</em></li>
+      <li><b>Eastern Gate</b><span>Qatar · Company website</span><em>Shipped</em></li>
       <li><b>Olene Canto</b><span>Kerala · First redesign in the 100</span><em>In progress</em></li>
       <li><b>Dhomz</b><span>Kerala · Next in line</span><em>Planned</em></li>
     </ul>
@@ -315,7 +311,6 @@ let DARK=isDark();
 const upd=()=>{DARK=isDark()};
 new MutationObserver(upd).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 if(mq.addEventListener)mq.addEventListener('change',upd);
-if(matchMedia('(hover: none)').matches)$('#hint').textContent='Touch near the fluid — your finger is the magnet';
 
 /* ---------- projects (edit this list to add more) ---------- */
 const GLY={
